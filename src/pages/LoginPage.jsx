@@ -1,0 +1,75 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import api from "../services/api";
+
+export default function LoginPage() {
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [msg, setMsg] = useState("");
+
+  const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+  const login = async (e) => {
+    e.preventDefault();
+    setMsg("Loading...");
+
+    try {
+      const res = await api.post("/login", form);
+      setMsg(res.data);
+    } catch (err) {
+      setMsg(err.response?.data || "Login failed");
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+      <div className="w-full max-w-md bg-white p-8 rounded-2xl shadow-md border">
+        <h2 className="text-3xl font-bold text-center text-gray-900">
+          Welcome Back
+        </h2>
+        <p className="text-center text-gray-500 mt-2">Login to your account</p>
+
+        <form onSubmit={login} className="mt-6 space-y-4">
+          <input
+            name="email"
+            type="email"
+            placeholder="Email Address"
+            value={form.email}
+            onChange={onChange}
+            className="w-full p-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+            required
+          />
+
+          <input
+            name="password"
+            type="password"
+            placeholder="Password"
+            value={form.password}
+            onChange={onChange}
+            className="w-full p-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+            required
+          />
+
+          <button
+            type="submit"
+            className="w-full py-3 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700"
+          >
+            Login
+          </button>
+        </form>
+
+        {msg && (
+          <p className="mt-4 text-center font-semibold text-sm text-gray-800">
+            {msg}
+          </p>
+        )}
+
+        <p className="mt-6 text-center text-gray-600">
+          Don’t have an account?{" "}
+          <Link to="/signup" className="text-blue-600 font-semibold">
+            Signup
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+}
